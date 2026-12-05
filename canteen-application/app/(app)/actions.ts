@@ -39,6 +39,54 @@ export async function placeOrder(
   return error ? res : { ...res, orderIds: data as number[] };
 }
 
+export async function payOrderWithBalance(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireRole(["siswa"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pay_order_with_balance", { p_order_id: int(fd.get("order_id")) });
+  return result(error, "Pembayaran dengan saldo berhasil! 💚");
+}
+
+export async function submitQrisPayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireRole(["siswa"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_qris_payment", { p_order_id: int(fd.get("order_id")) });
+  return result(error, "Terkirim! Admin akan mengecek dan mengonfirmasi pembayaranmu.");
+}
+
+// Admin: setujui / tolak pembayaran QRIS (fd.approve = "true" | "false")
+export async function confirmPayment(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireRole(["admin"]);
+  const approve = fd.get("approve") === "true";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("confirm_payment", {
+    p_order_id: int(fd.get("order_id")),
+    p_approve: approve,
+  });
+  return result(error, approve ? "Pembayaran dikonfirmasi ✅" : "Pembayaran ditolak, siswa diberi tahu lewat chat.");
+}
+
+// ============================== CHAT ===============================
+
+// Siswa → admin (studentId diabaikan, dipakai percakapan sendiri). Admin → siswa.
+// Pesan baru sampai ke layar lewat Supabase Realtime, jadi tidak perlu refresh().
+export async function sendMessage(
+  studentId: string,
+  body: string,
+  orderId: number | null,
+): Promise<{ error?: string }> {
+  await requireRole(["siswa", "admin"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("send_message", {
+    p_student_id: studentId,
+    p_body: body,
+    p_order_id: orderId,
+  });
+  if (!error) return {};
+  if (error.code === "P0001") return { error: error.message };
+  console.error(error);
+  return { error: "Pesan gagal dikirim. Coba lagi ya." };
+}
+
 // ======================= PESANAN (semua peran) ======================
 
 export async function advanceOrder(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -151,4 +199,45 @@ export async function topUpBalance(_prev: ActionState, fd: FormData): Promise<Ac
     p_amount: int(fd.get("amount")),
   });
   return result(error, "Saldo berhasil ditambahkan.");
+}
+
+// ============================ PENGATURAN ============================
+
+const QRIS_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+
+// Admin mengunggah gambar QRIS. Nama file unik tiap unggahan supaya tidak tertahan cache.
+export async function uploadQris(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireRole(["admin"]);
+  const file = fd.get("qris");
+  if (!(file instanceof File) || file.size === 0) return { error: "Pilih gambar QRIS dulu." };
+  const ext = QRIS_TYPES[file.type];
+  if (!ext) return { error: "Format harus PNG, JPG, atau WebP." };
+  if (file.size > 2 * 1024 * 1024) return { error: "Ukuran gambar maksimal 2 MB." };
+
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("app_settings").select("value").eq("key", "qris_path").maybeSingle();
+
+  const path = `qris-${Date.now()}.${ext}`;
+  const { error: upErr } = await supabase.storage.from("app-assets").upload(path, file, { contentType: file.type });
+  if (upErr) {
+    console.error(upErr);
+    return { error: "Gagal mengunggah gambar. Pastikan migrasi app_settings sudah dijalankan." };
+  }
+
+  const { error } = await supabase.from("app_settings").upsert({ key: "qris_path", value: path, updated_at: new Date().toISOString() });
+  if (error) {
+    await supabase.storage.from("app-assets").remove([path]);
+    return result(error, "");
+  }
+  if (old?.value) await supabase.storage.from("app-assets").remove([old.value]);
+  return result(null, "QRIS berhasil diperbarui.");
+}
+
+export async function removeQris(): Promise<ActionState> {
+  await requireRole(["admin"]);
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("app_settings").select("value").eq("key", "qris_path").maybeSingle();
+  const { error } = await supabase.from("app_settings").delete().eq("key", "qris_path");
+  if (!error && old?.value) await supabase.storage.from("app-assets").remove([old.value]);
+  return result(error, "QRIS dihapus.");
 }

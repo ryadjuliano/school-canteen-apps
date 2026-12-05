@@ -73,7 +73,10 @@ export async function register(
         ? "Email ini sudah terdaftar. Silakan masuk."
         : error.code === "weak_password"
           ? "Password terlalu lemah, coba yang lebih kuat."
-          : "Gagal mendaftar. Coba lagi sebentar lagi.";
+          : error.code === "over_email_send_rate_limit"
+            ? "Terlalu banyak email konfirmasi dikirim. Tunggu sekitar 1 jam atau matikan 'Confirm email' di Supabase."
+            : `Gagal mendaftar: ${error.message} (${error.code ?? error.status})`;
+    console.error("[register] signUp gagal:", error.code, error.status, error.message);
     return { values, error: message };
   }
 

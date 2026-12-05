@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { formatRupiah, startOfTodayWib } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVE_STATUSES, ORDER_SELECT, type MenuItem, type Order, type Profile, type Stall } from "@/lib/types";
@@ -27,6 +28,7 @@ export async function PenjualDashboard({ profile }: { profile: Profile }) {
     );
   }
 
+  await connection(); // startOfTodayWib() memakai waktu sekarang → render per request
   const [ordersRes, menuRes] = await Promise.all([
     supabase.from("orders").select(ORDER_SELECT).eq("stall_id", stall.id).gte("created_at", startOfTodayWib()).order("created_at", { ascending: false }),
     supabase.from("menu_items").select("id, name, emoji, stock, is_available").eq("stall_id", stall.id).order("stock"),

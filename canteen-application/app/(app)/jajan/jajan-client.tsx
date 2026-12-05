@@ -20,7 +20,6 @@ export function JajanClient({ stalls, balance }: { stalls: StallWithMenu[]; bala
     .map(([id, qty]) => ({ item: items.get(Number(id))!, qty }))
     .filter((l) => l.item && l.qty > 0);
   const total = lines.reduce((s, l) => s + l.item.price * l.qty, 0);
-  const enough = balance >= total;
 
   const change = (m: MenuItem, delta: number) =>
     setCart((c) => {
@@ -118,18 +117,15 @@ export function JajanClient({ stalls, balance }: { stalls: StallWithMenu[]; bala
         <dl className="mt-4 space-y-1 border-t border-slate-100 pt-4 text-sm">
           <div className="flex justify-between"><dt className="text-slate-500">Saldo</dt><dd>{formatRupiah(balance)}</dd></div>
           <div className="flex justify-between font-bold"><dt>Total</dt><dd>{formatRupiah(total)}</dd></div>
-          {lines.length > 0 && (
-            <div className={`flex justify-between ${enough ? "text-slate-500" : "text-red-600"}`}>
-              <dt>Sisa saldo</dt><dd>{formatRupiah(balance - total)}</dd>
-            </div>
-          )}
         </dl>
-        {!enough && <p className="mt-3 text-xs text-red-600">Saldo tidak cukup. Minta top up ke admin kantin.</p>}
+        <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          💡 Pembayaran dilakukan setelah pesanan dibuat, bisa pakai saldo atau QRIS.
+        </p>
         {error && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">⚠️ {error}</p>}
         <button
           type="button"
           onClick={checkout}
-          disabled={pending || lines.length === 0 || !enough}
+          disabled={pending || lines.length === 0}
           className="mt-4 w-full rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 disabled:opacity-50"
         >
           {pending ? "Memproses..." : `Pesan · ${formatRupiah(total)}`}

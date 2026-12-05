@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { formatRupiah, formatTime } from "@/lib/format";
-import { STATUS_META, type Order, type OrderStatus } from "@/lib/types";
+import { PAYMENT_META, STATUS_META, type Order, type OrderStatus, type PaymentStatus } from "@/lib/types";
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -72,6 +72,15 @@ export function Stat({
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const m = STATUS_META[status];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${m.style}`}>
+      {m.icon} {m.label}
+    </span>
+  );
+}
+
+export function PaymentBadge({ status }: { status: PaymentStatus }) {
+  const m = PAYMENT_META[status];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${m.style}`}>
       {m.icon} {m.label}

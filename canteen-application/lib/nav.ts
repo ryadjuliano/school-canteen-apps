@@ -10,6 +10,8 @@ export const NAV: Record<UserRole, NavItem[]> = {
     { href: "/stan", label: "Stan Kantin", icon: "🏪" },
     { href: "/menu", label: "Menu Makanan", icon: "🍱" },
     { href: "/pengguna", label: "Pengguna & Saldo", icon: "👥" },
+    { href: "/chat", label: "Chat Siswa", icon: "💬" },
+    { href: "/pengaturan", label: "Pengaturan", icon: "⚙️" },
   ],
   penjual: [
     { href: "/dashboard", label: "Dashboard Stan", icon: "🏠" },
@@ -21,8 +23,9 @@ export const NAV: Record<UserRole, NavItem[]> = {
     { href: "/jajan", label: "Pesan Jajan", icon: "🛒" },
     { href: "/pesanan", label: "Pesanan Saya", icon: "🧾" },
     { href: "/saldo", label: "Saldo Saya", icon: "💳" },
+    { href: "/chat", label: "Chat Admin", icon: "💬" },
   ],
 };
 
 // Semua route yang butuh login (dipakai proxy.ts)
-export const PROTECTED_PATHS = ["/dashboard", "/pesanan", "/jajan", "/saldo", "/menu", "/stan", "/pengguna"];
+export const PROTECTED_PATHS = ["/dashboard", "/pesanan", "/jajan", "/saldo", "/menu", "/stan", "/pengguna", "/chat", "/pengaturan"];

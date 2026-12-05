@@ -13,18 +13,21 @@ export default async function SaldoPage() {
   const supabase = await createClient();
   const [topups, orders] = await Promise.all([
     supabase.from("balance_topups").select("id, amount, created_at").eq("student_id", profile.id).order("created_at", { ascending: false }).limit(30),
-    supabase.from("orders").select("id, total, status, created_at, stalls(name)").eq("student_id", profile.id).order("created_at", { ascending: false }).limit(30),
+    supabase.from("orders").select("id, total, status, payment_status, payment_method, created_at, stalls(name)").eq("student_id", profile.id).order("created_at", { ascending: false }).limit(30),
   ]);
 
   const mutations: Mutation[] = [
     ...(topups.data ?? []).map((t) => ({ id: `t${t.id}`, at: t.created_at, label: "Top up saldo", amount: t.amount })),
-    ...((orders.data ?? []) as unknown as { id: number; total: number; status: string; created_at: string; stalls: { name: string } | null }[]).map((o) => ({
+    ...((orders.data ?? []) as unknown as { id: number; total: number; status: string; payment_status: string; payment_method: string | null; created_at: string; stalls: { name: string } | null }[]).map((o) => ({
       id: `o${o.id}`,
       at: o.created_at,
-      label: `Pesanan #${o.id}${o.stalls ? ` · ${o.stalls.name}` : ""}${o.status === "dibatalkan" ? " (dibatalkan, dikembalikan)" : ""}`,
-      amount: o.status === "dibatalkan" ? 0 : -o.total,
+      label: `Pesanan #${o.id}${o.stalls ? ` · ${o.stalls.name}` : ""}${o.status === "dibatalkan" ? " (dibatalkan)" : o.payment_method === "qris" ? " (dibayar QRIS)" : ""}`,
+      // Saldo hanya berkurang untuk pesanan yang dibayar dengan saldo & belum dibatalkan.
+      amount: o.status === "dibatalkan" ? 0 : o.payment_status === "lunas" && o.payment_method === "saldo" ? -o.total : 0,
     })),
-  ].sort((a, b) => b.at.localeCompare(a.at));
+  ]
+    .filter((m) => m.amount !== 0)
+    .sort((a, b) => b.at.localeCompare(a.at));
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

@@ -34,6 +34,8 @@ export const config = {
     "/menu/:path*",
     "/stan/:path*",
     "/pengguna/:path*",
+    "/chat/:path*",
+    "/pengaturan/:path*",
     "/login",
     "/register",
   ],

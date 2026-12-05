@@ -46,6 +46,24 @@ export type OrderItem = {
   qty: number;
 };
 
+export type PaymentStatus = "belum_dibayar" | "menunggu_konfirmasi" | "lunas";
+export type PaymentMethod = "saldo" | "qris";
+
+export const PAYMENT_META: Record<PaymentStatus, { label: string; icon: string; style: string }> = {
+  belum_dibayar: { label: "Belum dibayar", icon: "💸", style: "bg-rose-100 text-rose-700" },
+  menunggu_konfirmasi: { label: "Menunggu konfirmasi admin", icon: "🕐", style: "bg-violet-100 text-violet-800" },
+  lunas: { label: "Lunas", icon: "💚", style: "bg-emerald-100 text-emerald-800" },
+};
+
+export type ChatMessage = {
+  id: number;
+  student_id: string;
+  sender_id: string;
+  order_id: number | null;
+  body: string;
+  created_at: string;
+};
+
 export type Order = {
   id: number;
   student_id: string;
@@ -53,6 +71,8 @@ export type Order = {
   student_name: string;
   class_name: string | null;
   status: OrderStatus;
+  payment_status: PaymentStatus;
+  payment_method: PaymentMethod | null;
   total: number;
   note: string | null;
   created_at: string;
@@ -61,7 +81,7 @@ export type Order = {
 };
 
 export const ORDER_SELECT =
-  "id, student_id, stall_id, student_name, class_name, status, total, note, created_at, order_items(id, name, emoji, price, qty), stalls(name, emoji)";
+  "id, student_id, stall_id, student_name, class_name, status, payment_status, payment_method, total, note, created_at, order_items(id, name, emoji, price, qty), stalls(name, emoji)";
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["menunggu", "disiapkan", "siap_diambil"];
 

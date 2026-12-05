@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { formatRupiah, hourWib, startOfTodayWib } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { ACTIVE_STATUSES, ORDER_SELECT, type MenuItem, type Order, type Profile } from "@/lib/types";
 import { Card, CardTitle, Empty, Hero, OrderRow, Stat } from "../ui";
 
 export async function AdminDashboard({ profile }: { profile: Profile }) {
+  await connection(); // startOfTodayWib() memakai waktu sekarang → render per request
   const supabase = await createClient();
   const [ordersRes, studentsRes, lowStockRes, stallsRes] = await Promise.all([
     supabase.from("orders").select(ORDER_SELECT).gte("created_at", startOfTodayWib()).order("created_at", { ascending: false }),
