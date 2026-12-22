@@ -170,6 +170,22 @@ export async function createStall(_prev: ActionState, fd: FormData): Promise<Act
   return result(error, "Stan baru ditambahkan.");
 }
 
+export async function updateStall(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireRole(["admin"]);
+  const name = text(fd.get("name"));
+  if (name.length < 2 || name.length > 60) return { error: "Nama stan harus 2–60 karakter." };
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("stalls")
+    .update(
+      { name, emoji: text(fd.get("emoji")) || "🏪", description: text(fd.get("description")) || null },
+      { count: "exact" },
+    )
+    .eq("id", int(fd.get("stall_id")));
+  if (!error && count === 0) return { error: "Stan tidak ditemukan." };
+  return result(error, "Info stan disimpan.");
+}
+
 export async function assignStallOwner(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireRole(["admin"]);
   const supabase = await createClient();

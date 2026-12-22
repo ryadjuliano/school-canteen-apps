@@ -74,6 +74,7 @@ export type Order = {
   payment_status: PaymentStatus;
   payment_method: PaymentMethod | null;
   total: number;
+  payment_due_at: string;
   note: string | null;
   created_at: string;
   order_items: OrderItem[];
@@ -81,7 +82,7 @@ export type Order = {
 };
 
 export const ORDER_SELECT =
-  "id, student_id, stall_id, student_name, class_name, status, payment_status, payment_method, total, note, created_at, order_items(id, name, emoji, price, qty), stalls(name, emoji)";
+  "id, student_id, stall_id, student_name, class_name, status, payment_status, payment_method, payment_due_at, total, note, created_at, order_items(id, name, emoji, price, qty), stalls(name, emoji)";
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["menunggu", "disiapkan", "siap_diambil"];
 

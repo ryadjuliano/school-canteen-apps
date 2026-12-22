@@ -38,5 +38,6 @@ export const config = {
     "/pengaturan/:path*",
     "/login",
     "/register",
+    "/reset-password",
   ],
 };

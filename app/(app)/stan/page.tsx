@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Stall } from "@/lib/types";
 import { ActionForm, SubmitButton } from "../action-form";
-import { assignStallOwner, createStall, toggleStall } from "../actions";
+import { assignStallOwner, createStall, toggleStall, updateStall } from "../actions";
 import { Card, CardTitle, inputClass, PageHeader } from "../ui";
 
 export const metadata: Metadata = { title: "Stan Kantin · KantinKu" };
@@ -46,7 +46,21 @@ export default async function StanPage() {
               </span>
             </div>
 
-            <ActionForm action={assignStallOwner} className="mt-4 flex flex-wrap items-end gap-2">
+            <details className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-700">✏️ Edit nama &amp; info stan</summary>
+              <ActionForm action={updateStall} className="mt-3 grid items-end gap-3 sm:grid-cols-[64px_1fr]">
+                <input type="hidden" name="stall_id" value={s.id} />
+                <label className="space-y-1"><span className="block text-xs font-medium text-slate-500">Emoji</span>
+                  <input name="emoji" defaultValue={s.emoji} maxLength={4} className={`${inputClass} text-center`} /></label>
+                <label className="space-y-1"><span className="block text-xs font-medium text-slate-500">Nama stan</span>
+                  <input name="name" defaultValue={s.name} required minLength={2} maxLength={60} className={inputClass} /></label>
+                <label className="space-y-1 sm:col-span-2"><span className="block text-xs font-medium text-slate-500">Deskripsi</span>
+                  <input name="description" defaultValue={s.description ?? ""} className={inputClass} /></label>
+                <div className="sm:col-span-2"><SubmitButton>Simpan perubahan</SubmitButton></div>
+              </ActionForm>
+            </details>
+
+            <ActionForm action={assignStallOwner} className="mt-3 flex flex-wrap items-end gap-2">
               <input type="hidden" name="stall_id" value={s.id} />
               <label className="min-w-0 flex-1 space-y-1">
                 <span className="block text-xs font-medium text-slate-500">Penjual</span>

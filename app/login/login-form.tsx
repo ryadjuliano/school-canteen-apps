@@ -48,6 +48,12 @@ export function LoginForm() {
           </div>
         </label>
 
+        <p className="text-right text-sm">
+          <Link href="/lupa-password" className="font-medium text-emerald-700 hover:underline">
+            Lupa password?
+          </Link>
+        </p>
+
         {state.error && (
           <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">⚠️ {state.error}</p>
         )}

@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatTime } from "@/lib/format";
 import { ActionForm, SubmitButton } from "../action-form";
 import { payOrderWithBalance, submitQrisPayment } from "../actions";
 
 // Panel pembayaran siswa untuk pesanan yang belum dibayar: saldo atau QRIS.
-export function PayPanel({ orderId, total, balance, qrisUrl }: { orderId: number; total: number; balance: number; qrisUrl: string | null }) {
+export function PayPanel({ orderId, dueAt, total, balance, qrisUrl }: { orderId: number; dueAt: string; total: number; balance: number; qrisUrl: string | null }) {
   const [qris, setQris] = useState(false);
   const enough = balance >= total;
 
   return (
     <div className="mt-4 space-y-3 rounded-2xl bg-slate-50 p-4">
       <p className="text-sm font-semibold">Bayar pesanan ini</p>
+      <p className="text-xs font-medium text-amber-700">
+        ⏰ Bayar sebelum {formatTime(dueAt)} WIB, lewat dari itu pesanan batal otomatis.
+      </p>
 
       <div className="flex flex-wrap gap-2">
         <ActionForm action={payOrderWithBalance}>
@@ -50,7 +53,7 @@ export function PayPanel({ orderId, total, balance, qrisUrl }: { orderId: number
             <li>
               Bayar tepat <b>{formatRupiah(total)}</b>.
             </li>
-            <li>Setelah bayar, tekan tombol di bawah. Admin akan mengonfirmasi.</li>
+            <li>Setelah bayar, tekan tombol di bawah sebelum batas waktu. Admin akan mengonfirmasi.</li>
           </ol>
           {qrisUrl && (
           <ActionForm action={submitQrisPayment} confirm={`Sudah membayar ${formatRupiah(total)} lewat QRIS?`}>

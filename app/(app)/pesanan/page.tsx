@@ -110,7 +110,7 @@ export default async function PesananPage({ searchParams }: PageProps<"/pesanan"
               {o.note && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">📝 {o.note}</p>}
 
               {profile.role === "siswa" && o.status === "menunggu" && o.payment_status === "belum_dibayar" && (
-                <PayPanel orderId={o.id} total={o.total} balance={profile.balance} qrisUrl={qrisUrl} />
+                <PayPanel orderId={o.id} dueAt={o.payment_due_at} total={o.total} balance={profile.balance} qrisUrl={qrisUrl} />
               )}
               {profile.role === "siswa" && o.payment_status === "menunggu_konfirmasi" && o.status !== "dibatalkan" && (
                 <p className="mb-4 rounded-xl bg-violet-50 px-3 py-2 text-xs text-violet-900">
